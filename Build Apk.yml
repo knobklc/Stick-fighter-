@@ -1,0 +1,50 @@
+
+name: Build Stickman Dojo APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'stickman-dojo-flutter.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract game ZIP
+        run: |
+          unzip -o stickman-dojo-flutter.zip -d game
+
+      - name: Locate Flutter project
+        run: |
+          find game -name pubspec.yaml
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        working-directory: game
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: game
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-dojo-apk
+          path: game/build/app/outputs/flutter-apk/app-release.apk
